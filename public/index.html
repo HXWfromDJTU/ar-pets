@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0c0f" />
+    <meta
+      name="description"
+      content="在网页中查看 Xiaomi SU7 3D 模型，并通过 iPhone AR Quick Look 放进真实空间。"
+    />
+    <meta property="og:title" content="AR Car Lab — 把车，开进现实。" />
+    <meta property="og:description" content="iPhone AR Demo · 在网页查看 Xiaomi SU7 并放进真实空间。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AR Car Lab — 把车，开进现实。" />
+    <meta name="twitter:description" content="iPhone AR Demo · 在网页查看 Xiaomi SU7 并放进真实空间。" />
+    <meta name="twitter:image" content="/og.png" />
+    <title>AR Car Lab — iPhone AR Demo</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/vendor/model-viewer.min.js"></script>
+  </head>
+  <body>
+    <main class="demo-shell">
+      <header class="topbar">
+        <a class="brand" href="#viewer" aria-label="AR Car Lab 首页">
+          <span class="brand-mark" aria-hidden="true">AR</span>
+          <span class="brand-name">CAR LAB <small>LOCAL DEMO</small></span>
+        </a>
+        <div class="local-status" role="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          本地运行中
+        </div>
+      </header>
+
+      <section class="hero" aria-labelledby="demo-title">
+        <div class="hero-copy">
+          <p class="eyebrow">IPHONE · AR QUICK LOOK</p>
+          <h1 id="demo-title">把车，<span>开进现实。</span></h1>
+          <p class="intro">
+            先在网页里旋转查看这台 Xiaomi SU7，再用 iPhone 把它放到真实空间中。
+            不需要安装 App。
+          </p>
+          <div class="feature-row" aria-label="Demo 特性">
+            <span>触控旋转</span><span>双指缩放</span><span>原生 AR</span>
+          </div>
+        </div>
+
+        <div class="viewer-column" id="viewer">
+          <div class="viewer-frame">
+            <div class="frame-label" aria-hidden="true">
+              <span>XIAOMI SU7 / 001</span><span>LIVE 3D</span>
+            </div>
+            <div class="model-stage">
+              <model-viewer
+                class="car-viewer"
+                src="/models/Xiaomi-SU7.glb"
+                ios-src="/models/Xiaomi-SU7.usdz"
+                alt="一台白色 Xiaomi SU7 轿车的 3D 模型"
+                camera-controls
+                touch-action="pan-y"
+                auto-rotate
+                auto-rotate-delay="1200"
+                rotation-per-second="18deg"
+                shadow-intensity="1.35"
+                shadow-softness="0.85"
+                exposure="1.08"
+                camera-orbit="35deg 67deg 105%"
+                min-camera-orbit="auto 42deg 70%"
+                max-camera-orbit="auto 92deg 180%"
+                interaction-prompt="auto"
+                ar
+                ar-modes="quick-look"
+                ar-placement="floor"
+                ar-scale="auto"
+              >
+                <button class="ar-button" slot="ar-button" type="button">
+                  <span class="ar-button-icon" aria-hidden="true">AR</span>
+                  <span>在空间中查看<small>使用 iPhone 相机</small></span>
+                  <span class="ar-button-arrow" aria-hidden="true">↗</span>
+                </button>
+                <div class="viewer-progress" slot="progress-bar" aria-hidden="true">
+                  <span></span>
+                </div>
+              </model-viewer>
+              <div class="viewer-state viewer-state--loading" role="status" aria-live="polite">
+                <span aria-hidden="true"></span><b>正在载入车模 0%</b>
+              </div>
+            </div>
+          </div>
+          <p class="touch-hint"><span aria-hidden="true">↔</span>拖动旋转 · 双指缩放</p>
+        </div>
+      </section>
+
+      <section class="how-to" aria-labelledby="how-to-title">
+        <div class="how-to-heading">
+          <p class="eyebrow">3 STEPS</p>
+          <h2 id="how-to-title">用 iPhone 开始</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-number">01</span>
+            <div><h3>同一网络</h3><p>让 iPhone 与这台 Mac 连接同一个 Wi-Fi。</p></div>
+          </li>
+          <li>
+            <span class="step-number">02</span>
+            <div>
+              <h3>Safari 打开</h3>
+              <p>在 iPhone Safari 中输入启动命令打印的 iPhone 地址。</p>
+              <code class="demo-address">http://&lt;Mac 局域网 IP&gt;:3000</code>
+            </div>
+          </li>
+          <li>
+            <span class="step-number">03</span>
+            <div><h3>放进空间</h3><p>点「在空间中查看」，扫描桌面或地面后轻点放置。</p></div>
+          </li>
+        </ol>
+      </section>
+
+      <footer class="footer">
+        <p>网页与模型均由当前 Mac 提供；相机画面不会上传到本项目。</p>
+        <p>
+          Model:
+          <a
+            href="https://sketchfab.com/3d-models/xiaomi-su7-ca2cda599f5341068c992c9f44551bf9"
+            target="_blank"
+            rel="noreferrer"
+          >Xiaomi SU7 · Mona x Supercars (@Car2022)</a>
+          ·
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"
+            >CC BY 4.0</a
+          >
+        </p>
+        <p>非小米官方项目；未获小米背书，相关名称与商标归其权利人所有。</p>
+      </footer>
+    </main>
+
+    <script>
+      const viewer = document.querySelector('model-viewer');
+      const progress = document.querySelector('.viewer-progress');
+      const progressFill = progress.querySelector('span');
+      const state = document.querySelector('.viewer-state');
+      const stateText = state.querySelector('b');
+
+      viewer.addEventListener('progress', (event) => {
+        const percent = Math.round((event.detail?.totalProgress || 0) * 100);
+        progressFill.style.width = `${percent}%`;
+        stateText.textContent = `正在载入车模 ${percent}%`;
+      });
+
+      viewer.addEventListener('load', () => {
+        progress.classList.add('is-hidden');
+        state.className = 'viewer-state viewer-state--ready';
+        stateText.textContent = viewer.canActivateAR
+          ? '3D 已就绪 · AR 可用'
+          : '3D 已就绪 · 请用 iPhone 进入 AR';
+      });
+
+      viewer.addEventListener('error', () => {
+        state.className = 'viewer-state viewer-state--error';
+        stateText.textContent = '模型载入失败，请刷新页面';
+      });
+    </script>
+  </body>
+</html>
