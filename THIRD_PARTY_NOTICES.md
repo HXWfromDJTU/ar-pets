@@ -5,7 +5,8 @@ under its own license; publication of this repository does not relicense it.
 
 ## Xiaomi SU7 3D model
 
-- Files: `public/models/Xiaomi-SU7.glb` and `Xiaomi-SU7.usdz`
+- Files: `public/models/Xiaomi-SU7.glb`, `Xiaomi-SU7.usdz`,
+  `Xiaomi-SU7-Doors.glb`, and `Xiaomi-SU7-Doors.usdz`
 - Creator: Mona x Supercars (`@Car2022`)
 - Original listing: https://sketchfab.com/3d-models/xiaomi-su7-ca2cda599f5341068c992c9f44551bf9
 - License: Creative Commons Attribution 4.0 International
@@ -14,7 +15,9 @@ under its own license; publication of this repository does not relicense it.
 The GLB was extracted from the user-selected DownloadFree3D mirror and is
 redistributed without geometry or material edits. The USDZ is a Blender 5.1.2
 conversion for Apple AR Quick Look; the container/scene representation changed
-and embedded textures may be downscaled to a maximum of 2048 px. See
+and embedded textures may be downscaled to a maximum of 2048 px. The animated
+derivatives additionally introduce four hinge nodes and a `DoorsOpen` transform
+animation without remodeling the source geometry or materials. See
 `public/models/Xiaomi-SU7-README.md` for hashes and full provenance.
 
 This is not an official Xiaomi project or an endorsement by Xiaomi. Names and

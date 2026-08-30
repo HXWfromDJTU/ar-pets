@@ -45,13 +45,14 @@ export default function Home() {
             <span>开进现实。</span>
           </h1>
           <p className="intro">
-            先在网页里旋转查看这台 Xiaomi SU7，再用 iPhone 把它放到真实空间中。
-            不需要安装 App。
+            先在网页里打开这台 Xiaomi SU7 的四扇车门，再用 iPhone
+            把动画车模放到真实空间中。不需要安装 App。
           </p>
 
           <div className="feature-row" aria-label="Demo 特性">
             <span>触控旋转</span>
             <span>双指缩放</span>
+            <span>车门动画</span>
             <span>原生 AR</span>
           </div>
         </div>

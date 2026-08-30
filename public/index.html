@@ -6,17 +6,17 @@
     <meta name="theme-color" content="#0b0c0f" />
     <meta
       name="description"
-      content="在网页中查看 Xiaomi SU7 3D 模型，并通过 iPhone AR Quick Look 放进真实空间。"
+      content="在网页中开合 Xiaomi SU7 的四扇车门，并通过 iPhone AR Quick Look 放进真实空间。"
     />
     <meta property="og:title" content="AR Car Lab — 把车，开进现实。" />
-    <meta property="og:description" content="iPhone AR Demo · 在网页查看 Xiaomi SU7 并放进真实空间。" />
+    <meta property="og:description" content="iPhone AR Demo · 打开 Xiaomi SU7 的四扇车门，再放进真实空间。" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="AR Car Lab — 把车，开进现实。" />
-    <meta name="twitter:description" content="iPhone AR Demo · 在网页查看 Xiaomi SU7 并放进真实空间。" />
+    <meta name="twitter:description" content="iPhone AR Demo · 打开 Xiaomi SU7 的四扇车门，再放进真实空间。" />
     <meta name="twitter:image" content="/og.png" />
     <title>AR Car Lab — iPhone AR Demo</title>
     <link rel="stylesheet" href="/styles.css" />
@@ -40,11 +40,11 @@
           <p class="eyebrow">IPHONE · AR QUICK LOOK</p>
           <h1 id="demo-title">把车，<span>开进现实。</span></h1>
           <p class="intro">
-            先在网页里旋转查看这台 Xiaomi SU7，再用 iPhone 把它放到真实空间中。
-            不需要安装 App。
+            先在网页里打开这台 Xiaomi SU7 的四扇车门，再用 iPhone
+            把动画车模放到真实空间中。不需要安装 App。
           </p>
           <div class="feature-row" aria-label="Demo 特性">
-            <span>触控旋转</span><span>双指缩放</span><span>原生 AR</span>
+            <span>触控旋转</span><span>双指缩放</span><span>车门动画</span><span>原生 AR</span>
           </div>
         </div>
 
@@ -56,9 +56,11 @@
             <div class="model-stage">
               <model-viewer
                 class="car-viewer"
-                src="/models/Xiaomi-SU7.glb"
-                ios-src="/models/Xiaomi-SU7.usdz"
-                alt="一台白色 Xiaomi SU7 轿车的 3D 模型"
+                src="/models/Xiaomi-SU7-Doors.glb"
+                ios-src="/models/Xiaomi-SU7-Doors.usdz"
+                alt="一台可以开合四扇车门的白色 Xiaomi SU7 轿车 3D 模型"
+                animation-name="DoorsOpen"
+                animation-crossfade-duration="0"
                 camera-controls
                 touch-action="pan-y"
                 auto-rotate
@@ -85,6 +87,15 @@
                   <span></span>
                 </div>
               </model-viewer>
+              <div class="door-controls" role="group" aria-label="车门动画控制">
+                <span class="door-control-status" aria-live="polite">动画载入中</span>
+                <button class="door-control-button" type="button" data-door-action="open" disabled>
+                  打开车门
+                </button>
+                <button class="door-control-button" type="button" data-door-action="closed" disabled>
+                  关闭车门
+                </button>
+              </div>
               <div class="viewer-state viewer-state--loading" role="status" aria-live="polite">
                 <span aria-hidden="true"></span><b>正在载入车模 0%</b>
               </div>
@@ -143,6 +154,49 @@
       const progressFill = progress.querySelector('span');
       const state = document.querySelector('.viewer-state');
       const stateText = state.querySelector('b');
+      const doorStatus = document.querySelector('.door-control-status');
+      const openDoorButton = document.querySelector('[data-door-action="open"]');
+      const closeDoorButton = document.querySelector('[data-door-action="closed"]');
+      const doorAnimation = 'DoorsOpen';
+      let doorState = 'closed';
+      let doorAnimationReady = false;
+
+      const renderDoorState = () => {
+        const labels = {
+          closed: '四门已关闭',
+          opening: '车门开启中',
+          open: '四门已打开',
+          closing: '车门关闭中',
+        };
+        doorStatus.textContent = doorAnimationReady ? labels[doorState] : '暂无车门动画';
+        openDoorButton.disabled = !doorAnimationReady || doorState !== 'closed';
+        closeDoorButton.disabled = !doorAnimationReady || doorState !== 'open';
+        openDoorButton.setAttribute('aria-pressed', String(doorState === 'open'));
+        closeDoorButton.setAttribute('aria-pressed', String(doorState === 'closed'));
+      };
+
+      const playDoors = (target) => {
+        if (!doorAnimationReady) return;
+        viewer.pause();
+        viewer.animationName = doorAnimation;
+        viewer.animationCrossfadeDuration = 0;
+
+        if (target === 'open') {
+          viewer.currentTime = 0;
+          viewer.timeScale = 1;
+          doorState = 'opening';
+        } else {
+          viewer.currentTime = Math.max(viewer.duration - 0.001, 0);
+          viewer.timeScale = -1;
+          doorState = 'closing';
+        }
+
+        renderDoorState();
+        viewer.play({ repetitions: 1, pingpong: false });
+      };
+
+      openDoorButton.addEventListener('click', () => playDoors('open'));
+      closeDoorButton.addEventListener('click', () => playDoors('closed'));
 
       viewer.addEventListener('progress', (event) => {
         const percent = Math.round((event.detail?.totalProgress || 0) * 100);
@@ -156,6 +210,23 @@
         stateText.textContent = viewer.canActivateAR
           ? '3D 已就绪 · AR 可用'
           : '3D 已就绪 · 请用 iPhone 进入 AR';
+
+        doorAnimationReady = viewer.availableAnimations.includes(doorAnimation);
+        if (doorAnimationReady) {
+          viewer.animationName = doorAnimation;
+          viewer.animationCrossfadeDuration = 0;
+          viewer.currentTime = 0;
+          viewer.timeScale = 1;
+          viewer.pause();
+          doorState = 'closed';
+        }
+        renderDoorState();
+      });
+
+      viewer.addEventListener('finished', () => {
+        if (doorState === 'opening') doorState = 'open';
+        if (doorState === 'closing') doorState = 'closed';
+        renderDoorState();
       });
 
       viewer.addEventListener('error', () => {
