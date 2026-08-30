@@ -7,10 +7,10 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: 'AR Car Lab — iPhone AR Demo',
-  description: '在网页中查看 Xiaomi SU7 3D 模型，并通过 iPhone AR Quick Look 放进真实空间。',
+  description: '在网页中开合 Xiaomi SU7 的四扇车门，并通过 iPhone AR Quick Look 放进真实空间。',
   openGraph: {
     title: 'AR Car Lab — 把车，开进现实。',
-    description: 'iPhone AR Demo · 在网页查看 Xiaomi SU7 并放进真实空间。',
+    description: 'iPhone AR Demo · 打开 Xiaomi SU7 的四扇车门，再放进真实空间。',
     type: 'website',
     locale: 'zh_CN',
     images: [
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'AR Car Lab — 把车，开进现实。',
-    description: 'iPhone AR Demo · 在网页查看 Xiaomi SU7 并放进真实空间。',
+    description: 'iPhone AR Demo · 打开 Xiaomi SU7 的四扇车门，再放进真实空间。',
     images: ['/og.png'],
   },
 };

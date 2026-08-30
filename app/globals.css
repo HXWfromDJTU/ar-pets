@@ -309,6 +309,62 @@ a {
   background: var(--signal);
 }
 
+.door-controls {
+  position: absolute;
+  z-index: 7;
+  right: 24px;
+  bottom: 132px;
+  display: grid;
+  min-width: min(290px, calc(100% - 48px));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 16px;
+  background: rgb(11 12 15 / 80%);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 28%);
+  backdrop-filter: blur(16px);
+}
+
+.door-control-status {
+  grid-column: 1 / -1;
+  color: rgb(255 255 255 / 62%);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.door-control-button {
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 7%);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.door-control-button:hover:not(:disabled),
+.door-control-button[aria-pressed='true'] {
+  border-color: var(--acid);
+  background: var(--acid);
+  color: var(--ink);
+}
+
+.door-control-button:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+
+.door-control-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
 .ar-button {
   position: absolute;
   z-index: 8;
@@ -583,6 +639,12 @@ a {
   .ar-button {
     right: 16px;
     bottom: 48px;
+    min-width: calc(100% - 32px);
+  }
+
+  .door-controls {
+    right: 16px;
+    bottom: 124px;
     min-width: calc(100% - 32px);
   }
 

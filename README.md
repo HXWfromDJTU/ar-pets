@@ -1,7 +1,8 @@
 # AR Car Lab
 
-A local-first iPhone AR demo. The webpage renders a Xiaomi SU7 GLB with Google
-`<model-viewer>` and opens a separate USDZ file in Apple AR Quick Look.
+A local-first iPhone AR demo. The webpage renders an animated Xiaomi SU7 GLB
+with Google `<model-viewer>`, lets visitors open and close all four doors, and
+opens a separate animated USDZ file in Apple AR Quick Look.
 
 ## Run the demo
 
@@ -12,9 +13,10 @@ path has no package installation step:
 npm run demo
 ```
 
-Open the Network URL printed by the development server in iPhone Safari. Tap
-**在空间中查看**, scan a tabletop or floor, and tap to place the model. Stop the
-server with `Ctrl+C` when the demo is finished.
+Open the Network URL printed by the development server in iPhone Safari. Use
+**打开车门** and **关闭车门** in the webpage, then tap **在空间中查看**, scan a
+tabletop or floor, and tap to place the model. Stop the server with `Ctrl+C`
+when the demo is finished.
 
 For full framework development, install Node.js 22.13 or newer dependencies and
 run the Vinext development server:
@@ -29,8 +31,9 @@ network can reach it. It does not upload camera frames or media.
 
 ## Assets
 
-- `public/models/Xiaomi-SU7.glb`: active browser 3D preview, 8.63 MiB.
-- `public/models/Xiaomi-SU7.usdz`: active iPhone AR Quick Look asset, 12.11 MiB.
+- `public/models/Xiaomi-SU7-Doors.glb`: active animated browser preview, 8.71 MiB.
+- `public/models/Xiaomi-SU7-Doors.usdz`: active animated AR Quick Look asset, 12.12 MiB.
+- `public/models/Xiaomi-SU7.glb` and `.usdz`: static source/rollback assets.
 - `public/models/ToyCar.*`: previous CC0 model retained as a local rollback.
 - `public/vendor/model-viewer.min.js`: vendored `<model-viewer>` 4.2.0 runtime.
 
@@ -40,7 +43,25 @@ See
 [`public/models/Xiaomi-SU7-README.md`](public/models/Xiaomi-SU7-README.md) for
 provenance, dimensions, hashes, and validation evidence.
 
-## Rebuild the USDZ
+## Rebuild the animated assets
+
+Blender creates both active assets from the unchanged source GLB:
+
+```bash
+blender \
+  --background \
+  --factory-startup \
+  --python scripts/create_su7_door_animation.py -- \
+  public/models/Xiaomi-SU7.glb \
+  public/models/Xiaomi-SU7-Doors.glb \
+  public/models/Xiaomi-SU7-Doors.usdz
+```
+
+The GLB contains one two-second `DoorsOpen` animation. The webpage plays it
+forward to open the doors and backward to close them. The USDZ carries the same
+four-door transform timeline for AR Quick Look.
+
+## Convert another model to USDZ
 
 Blender 5.1.2 is installed locally and can regenerate the iPhone asset:
 
@@ -49,18 +70,20 @@ blender \
   --background \
   --factory-startup \
   --python scripts/export_model_usdz.py -- \
-  public/models/Xiaomi-SU7.glb public/models/Xiaomi-SU7.usdz
+  input.glb output.usdz
 ```
 
 Then validate it with Apple's USD tools:
 
 ```bash
-usdchecker --arkit --strict public/models/Xiaomi-SU7.usdz
-usdcat --loadOnly public/models/Xiaomi-SU7.usdz
+usdchecker --arkit --strict public/models/Xiaomi-SU7-Doors.usdz
+usdcat --loadOnly public/models/Xiaomi-SU7-Doors.usdz
 ```
 
-The current USDZ passes both checks. It preserves the source model's real-world
-dimensions (approximately 5.24 m long); AR Quick Look allows pinch scaling.
+The animated USDZ passes both checks. It preserves the source model's
+real-world dimensions (approximately 5.24 m long); AR Quick Look allows pinch
+scaling. Structural validation does not replace final playback testing on an
+iPhone.
 
 ## Licensing and trademarks
 

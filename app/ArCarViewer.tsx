@@ -4,17 +4,32 @@ import { useEffect, useRef, useState } from 'react';
 
 type ViewerElement = HTMLElement & {
   canActivateAR?: boolean;
+  availableAnimations?: string[];
+  animationName?: string;
+  animationCrossfadeDuration?: number;
+  currentTime?: number;
+  duration?: number;
+  timeScale?: number;
+  play?: (options?: { repetitions: number; pingpong: boolean }) => void;
+  pause?: () => void;
 };
 
 type ProgressEvent = CustomEvent<{
   totalProgress: number;
 }>;
 
+type DoorState = 'closed' | 'opening' | 'open' | 'closing';
+
+const DOOR_ANIMATION = 'DoorsOpen';
+
 export default function ArCarViewer() {
   const viewerRef = useRef<ViewerElement>(null);
+  const doorMotionRef = useRef<'opening' | 'closing' | null>(null);
   const [progress, setProgress] = useState(0);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [arReady, setArReady] = useState(false);
+  const [doorAnimationReady, setDoorAnimationReady] = useState(false);
+  const [doorState, setDoorState] = useState<DoorState>('closed');
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -29,17 +44,40 @@ export default function ArCarViewer() {
       setProgress(100);
       setState('ready');
       setArReady(Boolean(viewer.canActivateAR));
+
+      const hasDoorAnimation = Boolean(
+        viewer.availableAnimations?.includes(DOOR_ANIMATION),
+      );
+      setDoorAnimationReady(hasDoorAnimation);
+
+      if (hasDoorAnimation) {
+        viewer.animationName = DOOR_ANIMATION;
+        viewer.animationCrossfadeDuration = 0;
+        viewer.currentTime = 0;
+        viewer.timeScale = 1;
+        viewer.pause?.();
+        setDoorState('closed');
+      }
     };
-    const handleError = () => setState('error');
+    const handleError = () => {
+      setState('error');
+      setDoorAnimationReady(false);
+    };
     const handleArStatus = (event: Event) => {
       const status = (event as CustomEvent<{ status?: string }>).detail?.status;
       if (status === 'failed') setState('error');
+    };
+    const handleAnimationFinished = () => {
+      if (doorMotionRef.current === 'opening') setDoorState('open');
+      if (doorMotionRef.current === 'closing') setDoorState('closed');
+      doorMotionRef.current = null;
     };
 
     viewer.addEventListener('progress', handleProgress);
     viewer.addEventListener('load', handleLoad);
     viewer.addEventListener('error', handleError);
     viewer.addEventListener('ar-status', handleArStatus);
+    viewer.addEventListener('finished', handleAnimationFinished);
 
     window.customElements.whenDefined('model-viewer').then(() => {
       setArReady(Boolean(viewer.canActivateAR));
@@ -50,8 +88,32 @@ export default function ArCarViewer() {
       viewer.removeEventListener('load', handleLoad);
       viewer.removeEventListener('error', handleError);
       viewer.removeEventListener('ar-status', handleArStatus);
+      viewer.removeEventListener('finished', handleAnimationFinished);
     };
   }, []);
+
+  const playDoorAnimation = (target: 'open' | 'closed') => {
+    const viewer = viewerRef.current;
+    if (!viewer || !doorAnimationReady || !viewer.play) return;
+
+    viewer.pause?.();
+    viewer.animationName = DOOR_ANIMATION;
+    viewer.animationCrossfadeDuration = 0;
+
+    if (target === 'open') {
+      viewer.currentTime = 0;
+      viewer.timeScale = 1;
+      doorMotionRef.current = 'opening';
+      setDoorState('opening');
+    } else {
+      viewer.currentTime = Math.max((viewer.duration ?? 0) - 0.001, 0);
+      viewer.timeScale = -1;
+      doorMotionRef.current = 'closing';
+      setDoorState('closing');
+    }
+
+    viewer.play({ repetitions: 1, pingpong: false });
+  };
 
   const statusLabel =
     state === 'error'
@@ -67,9 +129,11 @@ export default function ArCarViewer() {
       <model-viewer
         ref={viewerRef}
         className="car-viewer"
-        src="/models/Xiaomi-SU7.glb"
-        ios-src="/models/Xiaomi-SU7.usdz"
-        alt="一台白色 Xiaomi SU7 轿车的 3D 模型"
+        src="/models/Xiaomi-SU7-Doors.glb"
+        ios-src="/models/Xiaomi-SU7-Doors.usdz"
+        alt="一台可以开合四扇车门的白色 Xiaomi SU7 轿车 3D 模型"
+        animation-name={DOOR_ANIMATION}
+        animation-crossfade-duration="0"
         camera-controls
         touch-action="pan-y"
         auto-rotate
@@ -108,6 +172,40 @@ export default function ArCarViewer() {
           <span style={{ width: `${progress}%` }} />
         </div>
       </model-viewer>
+
+      <div className="door-controls" role="group" aria-label="车门动画控制">
+        <span className="door-control-status" aria-live="polite">
+          {!doorAnimationReady
+            ? state === 'ready'
+              ? '暂无车门动画'
+              : '动画载入中'
+            : doorState === 'opening'
+              ? '车门开启中'
+              : doorState === 'closing'
+                ? '车门关闭中'
+                : doorState === 'open'
+                  ? '四门已打开'
+                  : '四门已关闭'}
+        </span>
+        <button
+          className="door-control-button"
+          type="button"
+          aria-pressed={doorState === 'open'}
+          disabled={!doorAnimationReady || doorState !== 'closed'}
+          onClick={() => playDoorAnimation('open')}
+        >
+          打开车门
+        </button>
+        <button
+          className="door-control-button"
+          type="button"
+          aria-pressed={doorState === 'closed'}
+          disabled={!doorAnimationReady || doorState !== 'open'}
+          onClick={() => playDoorAnimation('closed')}
+        >
+          关闭车门
+        </button>
+      </div>
 
       <div
         className={`viewer-state viewer-state--${state}`}

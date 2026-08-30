@@ -11,6 +11,11 @@
 - Extracted GLB SHA-256: `6c6f2d6b3ac1664bff2c30e03947a7f73496e0475e27822dc7883a68ef4adbc0`
 - Blender-converted USDZ SHA-256: `20fac0f87a9112b02526afe792eb432d9cd398f164c0c3795945b71727796071`
 - Apple validation: `usdchecker --arkit --strict` → `Success!`
+- Animated GLB: `Xiaomi-SU7-Doors.glb`
+- Animated GLB SHA-256: `acbab979c5c9748345eb50efd482a2aae58e99835a280667a65dde681e3acb7d`
+- Animated USDZ: `Xiaomi-SU7-Doors.usdz`
+- Animated USDZ SHA-256: `c9127fc3ededc782f34383f813ce01b69ad243f17a93b6940d06ff4c2eccfb53`
+- Animated USDZ validation: `usdchecker --arkit --strict` → `Success!`
 
 The supplied mirror credits `Car2022`; the matching original Sketchfab listing
 uses the same model name and creator and declares CC BY 4.0. Preserve the above
@@ -21,6 +26,11 @@ USDZ is a Blender 5.1.2 conversion for Apple AR Quick Look; conversion changed
 the container/scene representation and may downscale embedded textures to a
 maximum of 2048 px. These changes are disclosed to satisfy the license's change
 indication requirement.
+
+The animated derivatives add four hinge nodes and a two-second `DoorsOpen`
+transform animation. All four source door meshes remain intact; no geometry or
+materials were remodeled. The webpage plays this clip forward and backward,
+while the USDZ stores the forward timeline for AR Quick Look.
 
 The source GLB is self-contained. Blender 5.1.2 imports 13 meshes, 17
 materials, 7 embedded images, and 170,385 triangles. Its world-space dimensions

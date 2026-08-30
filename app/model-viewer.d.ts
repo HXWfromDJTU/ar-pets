@@ -23,6 +23,8 @@ type ModelViewerAttributes = DetailedHTMLProps<
   'min-camera-orbit'?: string;
   'max-camera-orbit'?: string;
   'interaction-prompt'?: string;
+  'animation-name'?: string;
+  'animation-crossfade-duration'?: string;
 };
 
 declare module 'react' {
